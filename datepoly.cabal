@@ -1,0 +1,114 @@
+cabal-version:      3.14
+name:               datepoly
+version:            0.0.1
+
+-- synopsis:
+-- description:
+homepage:           https://github.com/emberdart/projects#readme
+license:            AGPL-3.0-only
+
+-- license-file:        LICENSE
+author:             Ember Dart
+maintainer:         cabal@emberdart.co.uk
+copyright:          2026 Ember Dart
+category:           Web
+build-type:         Simple
+extra-source-files: README.md
+
+flag musl
+  description: Set if we are building with musl.
+  default:     False
+
+common shared-properties
+  hs-source-dirs:     src
+
+  if arch(javascript)
+    js-sources: jsbits/emcc-config.js
+
+  default-language:   GHC2024
+  default-extensions: UnicodeSyntax
+
+  if !arch(wasm32)
+    ghc-options: -threaded -rtsopts -with-rtsopts=-N
+
+  ghc-options:
+    -O3 -Wall -Werror -haddock -Weverything -Wno-unsafe -Wno-safe
+    -Wno-missing-import-lists -Wno-missing-export-lists
+    -Wno-implicit-prelude -Wno-missing-safe-haskell-mode
+    -Wno-missing-kind-signatures -Wno-missing-poly-kind-signatures
+    -Wno-missing-local-signatures -Wno-all-missed-specialisations
+    -Wno-missed-specialisations -Wno-missing-role-annotations
+    -Wno-unrecognised-warning-flags
+
+  ghcjs-options:      -dedupe
+
+
+library
+  hs-source-dirs:     lib
+
+  if arch(javascript)
+    js-sources: jsbits/emcc-config.js
+
+  default-language:   GHC2024
+  default-extensions: UnicodeSyntax
+  ghc-options:
+    -O3 -Wall -Werror -haddock -Weverything -Wno-unsafe -Wno-safe
+    -Wno-missing-import-lists -Wno-missing-export-lists
+    -Wno-implicit-prelude -Wno-missing-safe-haskell-mode
+    -Wno-missing-kind-signatures -Wno-missing-poly-kind-signatures
+    -Wno-missing-local-signatures -Wno-all-missed-specialisations
+    -Wno-missed-specialisations -Wno-missing-role-annotations
+    -Wno-unrecognised-warning-flags
+
+  ghcjs-options:      -dedupe
+
+  if ((arch(javascript) || arch(wasm32)) || flag(musl))
+    build-depends:
+      , base    ^>=4.22
+      , jolharg-polynomial ^>=0.0.1
+      , time ^>=1.16
+
+    exposed-modules:
+      DatePoly
+
+  if ((!arch(javascript) && !arch(wasm32)) && !flag(musl))
+    build-depends:
+      , base         ^>=4.22
+      , jolharg-polynomial ^>=0.0.1
+      , time ^>=1.16
+
+    exposed-modules:
+      DatePoly
+
+executable datepoly
+  import:  shared-properties
+  if (arch(javascript) || arch(wasm32))
+    buildable: False
+  main-is: Main.hs
+  build-depends:
+    , base   ^>=4.22
+    , Chart  ^>=1.9.5
+    , Chart-cairo  ^>=1.9.4.1
+    , datepoly ^>=0.0.1
+    , jolharg-polynomial ^>=0.0.1
+    , time   ^>=1.16
+
+test-suite datepoly-test
+  import:             shared-properties
+  if (arch(javascript) || arch(wasm32))
+    buildable: False
+  hs-source-dirs:     test
+  type:               exitcode-stdio-1.0
+  main-is:            Spec.hs
+  other-modules:      
+  build-tool-depends: hspec-discover:hspec-discover
+  default-language:   GHC2024
+  default-extensions: UnicodeSyntax
+  build-depends:
+    -- , base   ^>=4.22
+    , hspec  ^>=2.11.15
+    -- , datepoly  ^>=0.0.1
+
+-- , hspec-core ^>=2.11.15
+-- , hspec-expectations ^>=0.8.4
+-- , QuickCheck ^>=2.19
